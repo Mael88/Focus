@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Signal — Attention Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:light dark;
+    --paper:#FCFCFA;
+    --ink:#15180F;
+    --ink-soft:#3F443D;
+    --line:#DDDFD8;
+    --wine:#5E222C;
+    --wine-soft:#F0E4E4;
+    --done:#3F5C48;
+    --card:#FFFFFF;
+    --hover:#F4F4F1;
+    --foot-bg:rgba(252,252,250,.92);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#161715;
+      --ink:#EDEEE8;
+      --ink-soft:#B2B6AC;
+      --line:#33352F;
+      --wine:#D28893;
+      --wine-soft:#3A2226;
+      --done:#7FA98B;
+      --card:#1F211E;
+      --hover:#20221F;
+      --foot-bg:rgba(22,23,21,.92);
+    }
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Instrument Sans',system-ui,sans-serif;
+    font-size:17px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:96px;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px}
+
+  /* ---------- header ---------- */
+  header{padding:52px 0 8px}
+  .kicker{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--wine);font-weight:600;margin-bottom:14px;
+  }
+  h1{
+    font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:clamp(38px,9vw,56px);line-height:1.02;letter-spacing:-.01em;
+  }
+  h1 em{font-style:italic;color:var(--wine)}
+  .lede{color:var(--ink-soft);margin-top:14px;max-width:52ch}
+
+  /* ---------- signal meter (signature) ---------- */
+  .meter{
+    margin:30px 0 8px;padding:18px 20px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  }
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .meter-label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+  .meter-state{font-family:'Instrument Serif',serif;font-style:italic;font-size:20px;color:var(--wine)}
+  .dial{display:flex;gap:3px;height:26px;align-items:flex-end}
+  .dial span{
+    flex:1;background:var(--line);border-radius:2px;
+    transition:background .35s ease, height .35s ease;
+  }
+  .dial span:nth-child(odd){height:60%}
+  .dial span:nth-child(even){height:100%}
+  .dial span.lit{background:var(--wine)}
+  .meter-count{font-variant-numeric:tabular-nums;color:var(--ink-soft);font-size:13px;margin-top:10px}
+
+  /* ---------- sections ---------- */
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:4px}
+  .sec-when{
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;
+    color:var(--wine);white-space:nowrap;
+  }
+  h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:27px;letter-spacing:-.01em}
+  .sec-note{color:var(--ink-soft);font-size:15px;margin:10px 2px 14px}
+
+  /* ---------- items ---------- */
+  .item{
+    display:flex;gap:14px;align-items:flex-start;
+    padding:15px 14px;margin:0 -14px;border-bottom:1px solid var(--line);
+    cursor:pointer;border-radius:8px;
+    transition:background .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .item:hover{background:var(--hover)}
+  .box{
+    width:22px;height:22px;flex:none;margin-top:2px;
+    border:1.5px solid var(--ink-soft);border-radius:6px;
+    display:grid;place-items:center;background:var(--card);
+    transition:all .18s ease;
+  }
+  .box svg{width:13px;height:13px;stroke:var(--card);stroke-width:3;fill:none;opacity:0;transition:opacity .18s}
+  .item.done .box{background:var(--done);border-color:var(--done)}
+  .item.done .box svg{opacity:1}
+  .item-title{font-weight:500}
+  .item-sub{font-size:15px;color:var(--ink-soft);margin-top:2px}
+  .item.done .item-title{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:rgba(63,92,72,.6);text-decoration-thickness:1.5px}
+  .tag{
+    display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;
+    padding:1px 7px;border-radius:99px;background:var(--wine-soft);color:var(--wine);
+    margin-left:6px;vertical-align:1px;
+  }
+
+  /* ---------- footer bar ---------- */
+  .foot{
+    position:fixed;bottom:0;left:0;right:0;
+    background:var(--foot-bg);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);
+  }
+  .foot-in{max-width:680px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+  .foot-txt{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .reset{
+    font:inherit;font-size:13px;color:var(--wine);background:none;border:none;
+    cursor:pointer;text-decoration:underline;text-underline-offset:3px;
+  }
+  .save-note{font-size:11px;color:var(--ink-soft);opacity:.7}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  .item:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Personal protocol · July 2026</div>
+    <h1>Less noise,<br>more <em>signal</em>.</h1>
+    <p class="lede">Everything decided in our conversation, in one place: replace the feeds with a fixed news stack, quiet the phone, protect the attention. Tick as you go — your progress is saved.</p>
+  </header>
+
+  <div class="meter">
+    <div class="meter-top">
+      <span class="meter-label">Signal / noise</span>
+      <span class="meter-state" id="state">Static</span>
+    </div>
+    <div class="dial" id="dial"></div>
+    <div class="meter-count" id="count">0 of 24 done</div>
+  </div>
+
+  <!-- ============ 1. KILL THE FEEDS ============ -->
+  <section data-sec>
+    <div class="sec-head"><span class="sec-when">Once · ~30 min</span><h2>Kill the feeds</h2></div>
+    <p class="sec-note">The compulsive loop lives in the apps, not in you. Add friction, remove the algorithm.</p>
+    <div class="item" data-id="tw-app"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Delete Twitter/X from the iPhone</div><div class="item-sub">Desktop-only from now on. The account stays, the reflex dies.</div></div></div>
+    <div class="item" data-id="tw-list"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Build one Twitter List of ~20 crypto/AI accounts</div><div class="item-sub">Read only the List or the "Following" tab. Never "For You" again.</div></div></div>
+    <div class="item" data-id="tg-mute"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Mute all Telegram &amp; Discord channels except 3–5</div><div class="item-sub">Keep only the ones that have actually paid for their attention.</div></div></div>
+    <div class="item" data-id="algo"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Retrain remaining algorithms: "Not interested" on every outrage video</div><div class="item-sub">Don't watch "just 5 seconds" — watch time is the signal. 2–3 weeks changes the feed.</div></div></div>
+    <div class="item" data-id="screentime"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Screen Time limits on any feed app that survives</div><div class="item-sub">Ghislaine holds the code. Ten seconds of friction breaks the muscle memory.</div></div></div>
+  </section>
+
+  <!-- ============ 2. NEWS STACK ============ -->
+  <section data-sec>
+    <div class="sec-head"><span class="sec-when">Once · ~15 min</span><h2>The news stack</h2></div>
+    <p class="sec-note">Four to six subscriptions, nothing more. Finite content that ends, delivered on schedule.</p>
+    <div class="item" data-id="nl-blockworks"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Subscribe: Blockworks Daily <span class="tag">crypto</span></div><div class="item-sub">One topic per day, analyzed in depth. The best signal-to-time ratio.</div></div></div>
+    <div class="item" data-id="nl-defiedge"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Subscribe: The DeFi Edge <span class="tag">crypto</span></div><div class="item-sub">Frameworks &amp; narratives, 1–2×/week. Remember: their ventures arm does sponsored content.</div></div></div>
+    <div class="item" data-id="nl-milkroad"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Optional: Milk Road <span class="tag">crypto</span></div><div class="item-sub">The 5-minute fun scan. Drop it if it becomes noise.</div></div></div>
+    <div class="item" data-id="nl-tldr"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Subscribe: TLDR AI <span class="tag">AI</span></div><div class="item-sub">Daily bullets, 3 minutes, zero fluff.</div></div></div>
+    <div class="item" data-id="nl-import"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Subscribe: Import AI <span class="tag">AI</span></div><div class="item-sub">Weekly depth — research &amp; policy, by Jack Clark.</div></div></div>
+    <div class="item" data-id="nl-wires"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Install France Info (+ AP News if wanted) <span class="tag">general</span></div><div class="item-sub">Wire-fed, free, no algorithmic feed. Base rates over anecdotes.</div></div></div>
+    <div class="item" data-id="gmail"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Gmail: create Crypto &amp; AI labels + per-sender filters</div><div class="item-sub">Filter → "Skip the Inbox" + apply label. Newsletters wait for you, never ping you.</div></div></div>
+    <div class="item" data-id="gmail-notif"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Gmail app notifications → "High priority only"</div><div class="item-sub">Real mail pings. Newsletters don't.</div></div></div>
+  </section>
+
+  <!-- ============ 3. QUIET THE PHONE ============ -->
+  <section data-sec>
+    <div class="sec-head"><span class="sec-when">Once · ~20 min</span><h2>Quiet the phone</h2></div>
+    <p class="sec-note">No app that shows content deserves interrupt rights. Only humans do.</p>
+    <div class="item" data-id="notif"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Notification audit: only calls, SMS/WhatsApp, calendar, hospital</div><div class="item-sub">Settings → Notifications. Everything else: off.</div></div></div>
+    <div class="item" data-id="home"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Home screen = tools only</div><div class="item-sub">Maps, Notes, camera, banking. Anything scrollable goes to the App Library.</div></div></div>
+    <div class="item" data-id="gray"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Grayscale shortcut (triple-click side button)</div><div class="item-sub">Accessibility → Display → Color Filters. Kills the candy-color pull.</div></div></div>
+    <div class="item" data-id="bedroom"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Phone charges outside the bedroom; buy an alarm clock</div><div class="item-sub">Fixes the last scroll and the wake-up-into-the-feed in one move.</div></div></div>
+    <div class="item" data-id="capture"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">One capture inbox (Obsidian or Reminders), processed once daily</div><div class="item-sub">Half of compulsive checking is a brain afraid of forgetting something.</div></div></div>
+    <div class="item" data-id="deadtime"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Decide what fills dead moments: book / podcast / nothing</div><div class="item-sub">A vacuum gets refilled by the feed. A plan doesn't.</div></div></div>
+  </section>
+
+  <!-- ============ 4. DAILY RHYTHM ============ -->
+  <section data-sec>
+    <div class="sec-head"><span class="sec-when">Every day</span><h2>The daily rhythm</h2></div>
+    <p class="sec-note">Tick these once they've become routine — a week of doing them without thinking.</p>
+    <div class="item" data-id="slot-am"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Morning slot (~10 min): Milk Road + TLDR AI with coffee</div></div></div>
+    <div class="item" data-id="slot-pm"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Second slot (~15 min): Blockworks + whatever weekly landed</div><div class="item-sub">Lunch or evening. Twitter List desktop check lives here too, if at all.</div></div></div>
+    <div class="item" data-id="msg-win"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Two fixed messaging windows for Telegram/Discord/WhatsApp</div><div class="item-sub">Async means it can wait. Real-time was the apps' choice, not yours.</div></div></div>
+    <div class="item" data-id="friend"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">In one window: reply to pending messages + one proactive "how are you?"</div><div class="item-sub">2–3×/week is enough. Logistics-only contact slowly starves friendships.</div></div></div>
+  </section>
+
+  <!-- ============ 5. WEEKLY ============ -->
+  <section data-sec>
+    <div class="sec-head"><span class="sec-when">Weekly</span><h2>Keep it honest</h2></div>
+    <div class="item" data-id="analog"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">One recurring phone-free block</div><div class="item-sub">Garden, proper cooking, a walk with Ghislaine and the little one. Recalibrates what normal attention feels like.</div></div></div>
+    <div class="item" data-id="review2w"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">Two-week review: unsubscribe anything you keep skipping</div><div class="item-sub">An inbox of unread newsletters is just Twitter with extra steps.</div></div></div>
+    <div class="item" data-id="tw-verdict"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 5"/></svg></span><div><div class="item-title">One-month verdict on Twitter: did you actually miss anything?</div><div class="item-sub">If the answer is no — and it usually is — you have your answer.</div></div></div>
+  </section>
+
+</div>
+
+<div class="foot">
+  <div class="foot-in">
+    <div>
+      <div class="foot-txt" id="footTxt">0 / 24</div>
+      <div class="save-note" id="saveNote"></div>
+    </div>
+    <button class="reset" id="resetBtn">Reset all</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='attention-protocol-v1';
+  var items=Array.prototype.slice.call(document.querySelectorAll('.item'));
+  var total=items.length;
+  var state={};
+  var memoryOnly=false;
+
+  // build dial bars
+  var dial=document.getElementById('dial');
+  var BARS=28;
+  for(var i=0;i<BARS;i++){dial.appendChild(document.createElement('span'));}
+  var bars=dial.children;
+
+  function render(){
+    var done=0;
+    items.forEach(function(el){
+      var on=!!state[el.dataset.id];
+      el.classList.toggle('done',on);
+      if(on)done++;
+    });
+    var pct=done/total;
+    for(var i=0;i<BARS;i++){bars[i].classList.toggle('lit', i < Math.round(pct*BARS));}
+    document.getElementById('count').textContent=done+' of '+total+' done';
+    document.getElementById('footTxt').textContent=done+' / '+total;
+    var s=document.getElementById('state');
+    s.textContent = pct===0?'Static': pct<0.34?'Tuning…': pct<0.67?'Signal emerging': pct<1?'Mostly clear':'Clear signal';
+  }
+
+  // Storage strategy: browser localStorage first (GitHub Pages / Safari),
+  // then Claude's window.storage, then in-memory as last resort.
+  function hasLocal(){
+    try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); return true; }
+    catch(e){ return false; }
+  }
+  var useLocal = hasLocal();
+
+  function persist(){
+    if(useLocal){
+      try{ localStorage.setItem(KEY, JSON.stringify(state)); return; }catch(e){}
+    }
+    try{
+      if(window.storage && !memoryOnly){
+        window.storage.set(KEY, JSON.stringify(state)).catch(function(){memoryOnly=true;note();});
+      }else{memoryOnly=true;note();}
+    }catch(e){memoryOnly=true;note();}
+  }
+  function note(){
+    document.getElementById('saveNote').textContent = memoryOnly?'Progress kept for this session only':'';
+  }
+
+  function load(){
+    if(useLocal){
+      try{
+        var raw=localStorage.getItem(KEY);
+        if(raw){ try{state=JSON.parse(raw)||{};}catch(e){state={};} }
+        render(); return;
+      }catch(e){}
+    }
+    try{
+      if(window.storage){
+        window.storage.get(KEY).then(function(r){
+          if(r && r.value){ try{state=JSON.parse(r.value)||{};}catch(e){state={};} }
+          render();
+        }).catch(function(){ render(); });
+      }else{ memoryOnly=true; note(); render(); }
+    }catch(e){ memoryOnly=true; note(); render(); }
+  }
+
+  items.forEach(function(el){
+    el.setAttribute('tabindex','0');
+    el.setAttribute('role','checkbox');
+    function toggle(){
+      state[el.dataset.id]=!state[el.dataset.id];
+      el.setAttribute('aria-checked', state[el.dataset.id]?'true':'false');
+      render(); persist();
+    }
+    el.addEventListener('click',toggle);
+    el.addEventListener('keydown',function(e){
+      if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle();}
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    if(confirm('Reset all checkboxes?')){
+      state={};render();
+      if(useLocal){ try{ localStorage.removeItem(KEY); }catch(e){} }
+      try{ if(window.storage && !memoryOnly){window.storage.delete(KEY).catch(function(){});} }catch(e){}
+    }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
